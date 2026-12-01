@@ -94,14 +94,16 @@ check("the game view's hook tests the gate first and sits at the end of the layo
       and content.count("BCDFoldableLive.layoutPass") == 1)
 check("... and the rest of that layout pass is as it was, but for the tabletop pose (the fold read first, the compositor frame from the game's region)",
       "    override func layoutSubviews() {\n        super.layoutSubviews()\n        if let w = window {\n            FoldTabletop.shared.update()\n            applyDisplayMode(reason: \"layout\")\n"
-      "            let full = convert(layoutBounds, to: w)   // BCD Duo fork (modified 2026-11-06): the top half in the split screen\n" in content)
+      "            if tvNote != nil { updateTVNote() }\n            let full = compositorFrame(in: w)\n" in content
+      # TV mode (2026-11-26, BCDTVOutputLive.swift): without an external display the compositor frame is still the game's region
+      and "        if let tv = BCDTVOutputLive.window { return tv.bounds }\n        return convert(layoutBounds, to: w)" in content)
 # BCD Duo fork (2026-11-06, merged with upstream's tabletop pose 2026-11-12): the split screen. The game view, its touch mapping and
 # the overlay read one rule (BCDDuoSplit); the tabletop pose (surfaceArea) comes first in layoutBounds and turns the split off.
 split_uses = re.findall(r"BCDDuoSplit\.applies\(active: BCDFoldable\.active, on: BCDDuoSplit\.on", content)
 check("the split screen: the game view, its hit test and the overlay ask BCDDuoSplit.applies behind the foldable gate (three places)",
       len(split_uses) == 3, len(split_uses))
 check("the split screen: one rect (layoutBounds: tabletop, else split, else the view) drives the layer, the compositor and touch mapping",
-      content.count("bounds: layoutBounds") == 3 and content.count("convert(layoutBounds, to: w)") == 2
+      content.count("bounds: layoutBounds") == 3 and content.count("convert(layoutBounds, to: w)") == 1
       and "if FoldTabletop.shared.top != nil { return surfaceArea }" in content
       and content.count("FoldTabletop.shared.bottom == nil") == 1 and "let split = fold.bottom == nil" in content)
 # the tabletop pose (iPhone Duo; thebcd69/bcd-games#31): gated like the rest, the hinge API only where the SDK has it
@@ -149,7 +151,7 @@ check("only a touchpad gesture counts its own fingers; every other gesture count
 handlers = {ph: content[content.index(f"override func touches{ph}("):] for ph in ("Began", "Moved", "Ended", "Cancelled")}
 check("each touch handler passes a touchpad gesture by the touch-to-mouse gate, Tap to click and Windows touch, to the trackpad path",
       all(f"guard let touches = pad ? touches : tmgFilter(touches, .{ph.lower()}) else {{ return }}" in handlers[ph][:1300]
-          and "&& !pad {" in handlers[ph][:1300] and "guard pad || desktopMode || !InputSettings.shared.directTouch else {" in handlers[ph][:1300]
+          and "&& !pad && !onTV {" in handlers[ph][:1300] and "guard pad || onTV || desktopMode || !InputSettings.shared.directTouch else {" in handlers[ph][:1300]
           for ph in handlers))
 check("a touchpad gesture starts in touchesBegan and ends with its last finger, or on a cancel",
       "if !padGesture && padBegins(touches, event) { padGesture = true }" in handlers["Began"][:1300]
@@ -192,9 +194,14 @@ check("the follower reads no UIScreen.main and asks for no orientation or geomet
 
 # ---------------------------------------------------------------- 5. as before
 plist = plistlib.loads((APP / "Info.plist").read_bytes())
-check("Info.plist is as it was: three orientations, no UIRequiresFullScreen, no iPad orientation key, no scene manifest",
+# TV mode (2026-11-26, BCDTVOutput.swift): the scene manifest names only the external display's scene; the app's own scene keeps
+# what SwiftUI makes, one scene, as without a manifest.
+manifest = plist.get("UIApplicationSceneManifest", {})
+check("Info.plist is as it was: three orientations, no UIRequiresFullScreen, no iPad orientation key, and a scene manifest with only the TV's scene",
       plist["UISupportedInterfaceOrientations"] == ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
-      and "UIRequiresFullScreen" not in plist and "UISupportedInterfaceOrientations~ipad" not in plist and "UIApplicationSceneManifest" not in plist)
+      and "UIRequiresFullScreen" not in plist and "UISupportedInterfaceOrientations~ipad" not in plist
+      and manifest.get("UIApplicationSupportsMultipleScenes") is False
+      and list(manifest.get("UISceneConfigurations", {})) == ["UIWindowSceneSessionRoleExternalDisplayNonInteractive"])
 pbx = (R / "app/Madeira.xcodeproj/project.pbxproj").read_text()
 check("the Xcode project builds the four files", all(f"{n} in Sources" in pbx and pbx.count(n) >= 4
                                                     for n in ("BCDFoldable.swift", "BCDFoldableLive.swift", "BCDFoldableSettings.swift", "BCDFoldableUI.swift")))
