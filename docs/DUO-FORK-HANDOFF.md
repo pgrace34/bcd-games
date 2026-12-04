@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-01 (build 661). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-04 (build 662). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **661**). The release is tagged `v0.1.<build>`.
+  **662**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,12 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Library search on the folded screen (build 662)
+
+BCDLibraryView.swift (the Duo/Liquid Glass library, BCDDuoLibrary...): `.searchable` in a NavigationStack is tucked under the
+title on the compact cover screen until the list is pulled down, so there was no visible search. A toolbar Search button
+(only when horizontalSizeClass == .compact) toggles `searching`.
 
 ## Merge of upstream BCD 0.1.724 (build 661)
 

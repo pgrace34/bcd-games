@@ -422,6 +422,7 @@ struct BCDDuoLibraryView: View {
     @State private var searching = false
     @State private var query = ""
     @State private var gridWidth: CGFloat = 0
+    @Environment(\.horizontalSizeClass) private var horizontalSize   // BCD Duo fork: search button when compact
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var opened: BCDGame?
     @State private var workshop: BCDWorkshopRoute?
@@ -482,6 +483,12 @@ struct BCDDuoLibraryView: View {
         .onChange(of: searching) { _, shown in if !shown { query = "" } }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                // BCD Duo fork (2026-12-04): on the folded (cover) screen iOS tucks the search field away under the title until the
+                // list is pulled down, so the library had no visible way to search. A button opens it, as the wide layout's does.
+                if horizontalSize == .compact {
+                    Button { toggleSearch() } label: { Label(searching ? "Close the search" : "Search", systemImage: searching ? "xmark" : "magnifyingglass") }
+                        .bcdFocusable("library.search", cornerRadius: 22) { toggleSearch() }
+                }
                 if workshopOffered {
                     Button { workshop = .area } label: { Label("Steam Workshop", systemImage: "square.stack.3d.up") }
                         .bcdFocusable("library.workshop", cornerRadius: 22) { workshop = .area }
