@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
+
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
 
 import SwiftUI
 import UIKit
@@ -548,7 +551,7 @@ struct BCDTouchEditorHost: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onAppear {
@@ -1380,6 +1383,16 @@ struct BCDLiveSwitch {
         values = MadeiraConfig.all()
         changed = true
         LogStore.shared.log("[all-settings] \(key) = \(stored ?? "(default)")")
+    }
+
+    func resetToDefaults() throws -> Int {
+        let count = try MadeiraConfig.resetOverrides(keeping: RuntimeMemorySyncSettings.featuredKeys)
+        refresh()
+        if count > 0 {
+            changed = true
+            LogStore.shared.log("[all-settings] restored defaults for \(count) global overrides")
+        }
+        return count
     }
 
     func refresh() { values = MadeiraConfig.all() }

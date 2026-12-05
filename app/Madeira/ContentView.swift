@@ -1,3 +1,4 @@
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 // Portions copyright 2026 sky9662: the touch-control editor's group selection, guides and group pinch, from thebcd69/bcd-games
 // pull request #69 (GPL-3.0-only). See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 alantangok, 125hz and wamei: code taken from https://github.com/willfaust/Madeira (pull request #244; commits abca30a, facd2cc and bbe0b12)
@@ -930,10 +931,12 @@ final class MetalBackedView: UIView {
          * slides left, so a target to the RIGHT of the crosshair is pulled onto it
          * by dragging RIGHT. That is the same sign as a mouse. Negate both terms
          * for content-drag (finger-follows-world) feel. */
-        if InputSettings.shared.relative {
-            let input = InputSettings.shared
-            let gain = BCDTouchAcceleration.multiplier(dx: Double(dx), dy: Double(dy),
-                                                       elapsed: elapsed, enabled: input.accelLook)
+        let input = InputSettings.shared
+        // The Duo pad keeps the existing relative/absolute event routing, but uses
+        // the trackpad toggle in either mode. Mouse-look applies to the game surface.
+        let accelerate = t.type == .direct && (pad || !input.relative ? input.accelTrackpad : input.accelLook)
+        let gain = BCDTouchAcceleration.multiplier(dx: Double(dx), dy: Double(dy), elapsed: elapsed, enabled: accelerate)
+        if input.relative {
             let sens = CGFloat(input.sensRel * gain)
             relCarryX += dx * sens
             relCarryY += dy * sens
@@ -949,9 +952,6 @@ final class MetalBackedView: UIView {
             return
         }
 
-        let input = InputSettings.shared
-        let gain = BCDTouchAcceleration.multiplier(dx: Double(dx), dy: Double(dy),
-                                                   elapsed: elapsed, enabled: input.accelTrackpad)
         let sens = CGFloat(input.sensAbs * gain)   // desktop px per view pt
         let lim = pointerMax()
         Self.cursor.x = min(max(Self.cursor.x + dx * sens, 0), lim.x)
@@ -1271,6 +1271,10 @@ struct ContentView: View {
                 // Dock start (BCD, 2026-10-18; the only interface since wave 3, 2026-10-19).
                 BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,
                                 startDock: { startDock($0, compactPool: $1) }, waitForCloud: cloudWait)
+                    .environment(\.bcdEdgeBackAvailable, {
+                        // The desktop can keep the front end mounted during a Wine session.
+                        library.current == nil && library.startingJIT == nil && wine_process_is_running() == 0
+                    })
             }
         }
         .modifier(BCDFoldableWatch())   // madeira-bcd foldable (experimental, BCDFoldableUI.swift): on the foldable iPhone, a window under 700 pt reads as compact, independently of the experimental game-support switch

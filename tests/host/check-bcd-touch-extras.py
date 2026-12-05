@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 """Aim mode, touch gestures and the Apple Pencil as a mouse (round 604): what a finger or a Pencil on the game does beyond the pointer setting.
 
   - Aim mode: a part of the screen where a finger turns the camera as a mouse does (the right half, the left half, or anywhere no
@@ -111,8 +112,10 @@ check('id: "aim-accel"' in page and 'id: "in.aim-accel"' in menu and '"aim-accel
 check('id: "in.aim-zone"' in menu and 'id: "in.pencil"' in menu and 'id: "in.gestures.note"' in menu, "the in-game menu has them (the gestures' bindings are set on the page)")
 check("BCDAimSettings.lineNames.contains(line) { return aim }" in profile and "BCDGestureSettings.lineNames.contains(line) { return gestures }" in profile
       and "BCDPencilSettings.lineNames.contains(line) { return pencil }" in profile, "their lines are routed")
-check("BCDTouchAcceleration.multiplier" in content and "input.accelTrackpad" in content and "input.accelLook" in content,
-      "trackpad and mouse-look share the optional swipe-speed gain")
+pan = func(content, "override func touchesMoved(")
+check("BCDTouchAcceleration.multiplier" in pan and "t.type == .direct" in pan
+      and "pad || !input.relative ? input.accelTrackpad : input.accelLook" in pan,
+      "the Duo pad has its own toggle in both modes, and indirect input receives no gain")
 check('BCDTabletopTouchpad.owns(' in content and 'let pad = padGesture' in content,
       "Duo lower touchpad shares trackpad gesture handling")
 ci = R / ".github/workflows/build-ipa.yml"

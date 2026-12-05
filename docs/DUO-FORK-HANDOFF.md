@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-04 (build 662). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-05 (build 663). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **662**). The release is tagged `v0.1.<build>`.
+  **663**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -242,6 +242,25 @@ does not re-sync until the next size change.
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
 
+## Merge of upstream BCD 0.1.1000 (build 663)
+
+Upstream 39baf94 (BCD 0.1.1000 5c2f089 + Arcade/compatibility-list README commits): Compatibility reports (device results, own
+test, FPS), Steam achievements page, upstream's own reversible Mods (Steam-only, adds new files only, BCDMods.swift + BCDMods/ +
+BCDModsView.swift), left-edge Back (BCDEdgeBack.swift), themes/sleeves, store catalog, many auto-tune rules and Wine/FEX/DXMT fixes.
+Conflicts:
+- BCDMods.swift (add/add): upstream's file kept; the fork's Mods (file-replacing, any store, loader-DLL overrides) moved to
+  **BCDDuoMods.swift** (pbxproj A1005611/A2005611 renamed), its view renamed **BCDDuoModsView**, game-page button now
+  "Duo mods" (upstream's "Mods" row sits in the game's settings rows). `enum BCDMods` / `BCDModRecord` / `BCDModsError` keep
+  their names (no upstream clash). BCDLiveStore init keeps both the fork's folderResolver and upstream's BCDCompatibilityLive.install().
+- BCDTouchAcceleration.swift / ContentView touch accel: upstream adopted sky9662's acceleration itself; upstream's versions taken
+  (same pbxproj ids A1007B90/A2007B90).
+- BCDLibraryView toolbar: fork's compact Search button plus upstream's BCDLibraryLayoutButton. BCDGamePage: fork's sheet plus
+  upstream's compatibility/achievements/mods covers. pbxproj: upstream's BCDEdgeBack entries added. check-bcd-touch-extras.py: upstream's.
+- build-ipa.yml: OTA-contracts and texture-limit Check steps keep continue-on-error with upstream's new names/lines; 3 new Check
+  steps got it; notes "Based on BCD 0.1.1000"; 502,358 bytes. BUILD-NUMBER 663 (upstream's own count is now 1000; the fork keeps its).
+No submodule moves. Wine/DXMT/Dock patch replay fine (only gpu-trace/gpu-stall fail, as before; check-dock-licence-wait fails
+only on a Linux host, setenv under -std).
+
 ## Library search on the folded screen (build 662)
 
 BCDLibraryView.swift (the Duo/Liquid Glass library, BCDDuoLibrary...): `.searchable` in a NavigationStack is tucked under the
@@ -319,7 +338,7 @@ upstream: they test upstream's diag code; fork Check steps are continue-on-error
 
 ## Mods (build 653)
 
-Game page › Mods (every installed game, any store): BCDMods.swift. Add a .zip/.7z (ItchArchive.unpackAny), a folder or a single
+Game page › Duo mods (every installed game, any store): BCDDuoMods.swift (BCDMods.swift until build 663). Add a .zip/.7z (ItchArchive.unpackAny), a folder or a single
 file from Files; a lone wrapping folder is stripped unless the game has a folder of that name. Stored in Application Support/
 BCDMods/<game folder key>/<id>/ (mod.json, files/, backup/). On = copy in, game's replaced files to backup/; Off = remove and
 restore; Reapply when sizes no longer match (Steam update/verify); Remove. Two switched-on mods may not share a file.

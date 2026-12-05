@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 """Players (round 604): controller assignment, the touch controls as a player, rumble for each player.
 
 Games see up to four XInput pads. Until now a controller took the first free slot as it connected and the touch controls were always

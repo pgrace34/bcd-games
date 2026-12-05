@@ -65,7 +65,8 @@ import os
 
     private init() {
         store.actions = self
-        BCDMods.folderResolver = { [weak self] game in self?.modsPlace(game) }   // BCD Duo fork (2026-11-17): game page › Mods
+        BCDMods.folderResolver = { [weak self] game in self?.modsPlace(game) }   // BCD Duo fork (2026-11-17): game page › Duo mods (BCDDuoMods.swift)
+        BCDCompatibilityLive.install()
         finished = Self.loadFinished()
         let library = LibraryModel.shared, games = SteamGamesModel.shared, account = SteamOwnedLibrary.shared
         let changes: [AnyPublisher<Void, Never>] = [

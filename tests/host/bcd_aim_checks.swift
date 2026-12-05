@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 
 // The behaviour half of tests/host/check-bcd-aim.py. That script compiles this file as main.swift together with
 // app/Madeira/BCDAimZone.swift (plain Foundation and CoreGraphics) and runs it: the settings a game's lines make, which touches
