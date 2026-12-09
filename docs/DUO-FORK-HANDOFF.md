@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-05 (build 663). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-09 (build 664). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **663**). The release is tagged `v0.1.<build>`.
+  **664**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,21 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Merge of upstream BCD 0.1.1005 (build 664)
+
+Upstream c3e6e1b (BCD 0.1.1005: opt-in native Metal Post-FX with .cube LUTs (BCDPostFX*, patch-winemetal-postfx.py), desktop
+shortcuts, external-drive folder cleaner, Mods import rework, start-menu/theme/TV-output/achievements updates, iOS battery-probe
+and api-ms-win-core-memory-l1-1-7 Wine fixes, D3D12 view-format compatibility, many new auto-tune rules).
+Conflicts:
+- BCDSettingsLive.swift: the fork's computed `resolutions`/`defaultResolution` (follow the fold) kept, upstream's `let` and its
+  init-time list dropped; upstream's new postFX @Published properties added.
+- Library.swift saveCurrentProfile: upstream's `controlsChanged` gate (only save controls once changed) plus the fork's per-shape
+  stash, which saves when controls changed, the entry already has shape layouts, or the stash is non-empty.
+- BUILD-NUMBER 664 (upstream's own count is 1005).
+forkBase → 0.1.1005; notes "Based on BCD 0.1.1005"; 1 new Check step (Post-FX) continue-on-error; workflow 503,369 bytes.
+No submodule moves. Patch replay: all 109 single-line steps apply except the known gpu-trace/gpu-stall pair; upstream's new
+battery-ios and apiset-memory-1-1-7 Wine patches also apply.
 
 ## Merge of upstream BCD 0.1.1000 (build 663)
 

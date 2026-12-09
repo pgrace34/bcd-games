@@ -2051,9 +2051,14 @@ final class LibraryModel: ObservableObject {
     func saveCurrentProfile() {
         let controls = TouchControlsModel.shared
         if let id = current, var entry = entries.first(where: { $0.id == id }) {
-            entry.controls = controls.controls
-            if ControlPresetsModel.enabled { entry.controlLayout = controls.layoutID }
-            if BCDDuoLayouts.on, let shape = controls.shapeKey {   // BCD Duo fork (2026-11-10): every shape's controls
+            let controlsChanged = entry.controls != nil || controls.controls != savedControls || controls.layoutID != savedLayout
+            if controlsChanged {
+                entry.controls = controls.controls
+                if ControlPresetsModel.enabled { entry.controlLayout = controls.layoutID }
+            }
+            // BCD Duo fork (2026-11-10, kept through the 0.1.1005 merge): every shape's controls
+            if BCDDuoLayouts.on, let shape = controls.shapeKey,
+               controlsChanged || entry.controlShapes != nil || !controls.shapeStash.isEmpty {
                 var shapes = controls.shapeStash, layouts = controls.shapeLayouts
                 shapes[shape] = controls.controls
                 layouts[shape] = controls.layoutID
