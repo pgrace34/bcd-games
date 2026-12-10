@@ -253,6 +253,11 @@ Conflicts:
 - Library.swift saveCurrentProfile: upstream's `controlsChanged` gate (only save controls once changed) plus the fork's per-shape
   stash, which saves when controls changed, the entry already has shape layouts, or the stash is non-empty.
 - BUILD-NUMBER 664 (upstream's own count is 1005).
+- First run of 664 (run 48416193881) shipped as **0.1.663664**: BUILD-NUMBER must hold ONE number (the workflow joins all
+  non-comment digits); "664" had been appended below "663". Rebuilt as 664 with the file fixed. The stray v0.1.663664
+  release sorts above later builds in SideStore; delete it (and its tag) if it was installed or confuses the source.
+- The push did not start a build (Actions dispatch said "disabled" at the time); started by hand once re-enabled, and the
+  first attempt was cancelled for want of an xcode-27 runner (re-run worked).
 forkBase → 0.1.1005; notes "Based on BCD 0.1.1005"; 1 new Check step (Post-FX) continue-on-error; workflow 503,369 bytes.
 No submodule moves. Patch replay: all 109 single-line steps apply except the known gpu-trace/gpu-stall pair; upstream's new
 battery-ios and apiset-memory-1-1-7 Wine patches also apply.
