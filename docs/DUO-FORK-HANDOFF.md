@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-09 (build 664). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-11 (build 665). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **664**). The release is tagged `v0.1.<build>`.
+  **665**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,19 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Merge of upstream BCD 0.1.1009 (build 665)
+
+Upstream 438afa4 (BCD 0.1.1009 plus compatibility list rev 3 and recommended settings v101): touch-control and touch-editor
+updates (floating stick, BCDTouchControls/Editor/Live), D3D12 perf window and cbmeta table, audio clock guard, wineserver
+sendport cache, RPC fixes, DXMT D3D9 batch safety, movable desktop icons, ~1,300 lines of new auto-tune rules.
+Only BUILD-NUMBER conflicted: it holds ONE number (665; never append a second line, see build 664). Touch files auto-merged;
+the fork's editDragging, per-shape layouts and split-screen code are intact and check-bcd-touch/foldable/touch-extras pass.
+forkBase → 0.1.1009; notes "Based on BCD 0.1.1009"; 11 new Check steps continue-on-error. Workflow **506,896 bytes**
+(limit ~512,000: about 5 KB of room left; next merge may need comment-only lines stripped). No submodule moves.
+Patch replay: 111 single-line steps apply except the known gpu-trace/gpu-stall pair; upstream's new vkd3d-sm1-texld,
+rpc-np-diag, rpc-assoc-rebind and wineserver-sendport-cache Wine patches apply too.
+The stray v0.1.663664 release could not be deleted from a cloud session (releases API refused); the owner deletes it.
 
 ## Merge of upstream BCD 0.1.1005 (build 664)
 
