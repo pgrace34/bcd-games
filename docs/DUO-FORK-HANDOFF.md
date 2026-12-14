@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-11 (build 665). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-14 (build 666). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **665**). The release is tagged `v0.1.<build>`.
+  **666**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,17 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Merge of upstream BCD 0.1.1012 (build 666)
+
+Upstream 0aea031 (BCD 0.1.1012): JIT without LocalDevVPN (no longer offered on the App Store). An opt-in built-in WireGuard
+loopback responder (build/rppairing-ios/src/loopback.rs, from emrah1818/Madeira; `env.MADEIRA_WG_LOOPBACK = 1`, Settings › JIT ›
+Local connection, off by default) answers the App Store WireGuard app's Loopback profile on 127.0.0.1:51820, and hands that socket
+to MadeiraJITHelper while StikDebug attaches. Log tag `[jit-wg]`. Onboarding now speaks of "a local connection" and offers
+Apple's redownload help instead of the App Store link. Only BUILD-NUMBER conflicted (666). forkBase → 0.1.1012; notes "Based on
+BCD 0.1.1012". Upstream did not touch build-ipa.yml (no new Check steps; still 506,896 bytes), tools/ or any submodule pin, so the
+patch replay is the same as build 665's. Host tests: jit-method/pairing, foldable, touch, touch-extras, update-check and
+bcd-launch pass. jit-network, onboarding, settings-accounts and dock-start-screen need swiftc, which isn't available on Linux.
 
 ## Merge of upstream BCD 0.1.1009 (build 665)
 

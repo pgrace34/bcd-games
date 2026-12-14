@@ -7284,7 +7284,7 @@ jobs:
           An unofficial fork for iPhone Duo (pgrace34/bcd-games), not the official BCD. Includes work from BCD by thebcd69
           (https://github.com/thebcd69/bcd-games) and DanielTangnes's iPhone Duo branch (https://github.com/DanielTangnes/bcd-games).
 
-          Based on BCD 0.1.1009 with upstream's foldable support
+          Based on BCD 0.1.1012 with upstream's foldable support
           switched on by default, plus these iPhone Duo changes:
 
           - The display can change under the app without a restart (the Duo folds and unfolds; two apps share a display): the
