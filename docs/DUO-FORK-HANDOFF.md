@@ -252,6 +252,11 @@ Apple's redownload help instead of the App Store link. Only BUILD-NUMBER conflic
 BCD 0.1.1012". Upstream did not touch build-ipa.yml (no new Check steps; still 506,896 bytes), tools/ or any submodule pin, so the
 patch replay is the same as build 665's. Host tests: jit-method/pairing, foldable, touch, touch-extras, update-check and
 bcd-launch pass. jit-network, onboarding, settings-accounts and dock-start-screen need swiftc, which isn't available on Linux.
+Build 666 waited about 18 h for GitHub's `xcode-27` runners. Five attempts (2026-12-14) ended "The job was not acquired by Runner
+of type hosted" before any step ran: a GitHub capacity problem (community discussion #215089), not the code or the label. The 6th
+attempt (2026-12-15 07:11) built fine. The "Publish AltStore source" job then hit the same thing 5 times, so on 2026-12-16 the
+fork's altsource.yml moved to `macos-26` (it only runs python and codesign). build-ipa.yml stays on `xcode-27` (it needs the iOS
+27.1 SDK). If `xcode-27` stalls again, re-run the failed jobs a few hours apart (`gh api -X POST .../runs/<id>/rerun-failed-jobs`).
 
 ## Merge of upstream BCD 0.1.1009 (build 665)
 
