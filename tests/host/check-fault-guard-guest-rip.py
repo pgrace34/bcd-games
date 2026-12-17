@@ -213,8 +213,6 @@ static int mach_task_self(void) { return 0; }
 static int mach_vm_region(int task, mach_vm_address_t *q, mach_vm_size_t *rs,
                          int f, vm_region_info_t r, mach_msg_type_number_t *rc, mach_port_t *ro)
 { (void)task; (void)q; (void)rs; (void)f; (void)r; (void)rc; (void)ro; return 1; }
-/* BCD (2026-10-29): the macOS 26 SDK defines these accessors through ordinary headers (<stdlib.h> reaches <mach/arm/_structs.h>);
-   the harness's own ones below replace them, as the checks that include <mach/mach.h> already do. */
 #undef __darwin_arm_thread_state64_get_sp
 #undef __darwin_arm_thread_state64_set_sp
 #undef __darwin_arm_thread_state64_set_pc_fptr

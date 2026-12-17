@@ -201,7 +201,7 @@ check("func startDock(_ game: DockGame, _ compactPool: Bool) { settled { [weak s
 # ---- launchLibraryEntry: what every Play goes through ------------------------------------------
 launch = code(block(content, "private func launchLibraryEntry(_ entry: LibraryEntry)"))
 check(ordered(launch, "DeviceCapability.libraryRefusal(entry)", "GameRecommendations.prepare(&entry, new: isNew)",
-              "if let appID = entry.steamAppID, !entry.startsSteamGameDirectly {", "BCDLaunch.applyLibrary(entry, sessionLog: false)",
+              "if let appID = entry.steamAppID, !entry.startsSteamGameDirectly {",
               "startDock(game, compactPool: MadeiraDockModel.shared.compactPool, profile: entry)",
               "cloudClear(appID, name: entry.title, retry: { launchLibraryEntry(entry) })",
               "guard entry.steamProgram?.isEmpty == false else {",
@@ -216,12 +216,19 @@ check(ordered(started, "try entry.validate()", "entry.configureLaunch()", "BCDLa
               "runWineFullSequence(profile: entry)"),   # a launcher's installer run (BCDLaunchersLive) is the one start the library does not remember
       "Play with JIT on: the profile's checks, the game's options, its log, the session")
 dock = code(block(content, "private func startDock(_ game: DockGame, compactPool: Bool, profile: LibraryEntry? = nil, cloudChecked: Bool = false)"))
+settings_dock = code(block(content, "private func startDockFromSettings("))
+check(ordered(settings_dock, "$0.steamAppID == game.id", "!stored.startsSteamGameDirectly",
+              "let profile = library.steamEntry(game)", "profile.gameConfigText != nil",
+              "startDock(game, compactPool: compactPool, profile: profile)")
+      and settings_dock.count("startDock(game, compactPool: compactPool)") == 2,
+      "Settings Dock uses the saved profile for the same installed Steam game and otherwise uses the temporary session")
 # BCD Duo fork (2026-11-07): Steam Cloud before JIT, as the library's own start: the JIT shortcut turns Mobile Data off
 # until the game starts, so a cloud check after it had no network, held the start and left Mobile Data off.
 check(ordered(dock, "cloudClear(game.id, name: game.name, retry:",
               "jitReadyForLaunch(entry: profile?.id,",
               "then: { startDock(game, compactPool: compactPool, profile: profile, cloudChecked: true) }",
               "try MadeiraDock.validate(game, drive: MadeiraDock.drive)", "try profile?.validate()",
+              "if let profile { BCDLaunch.applyLibrary(profile, sessionLog: false) }",
               "DockInstallers.prepare(game, drive: MadeiraDock.drive, prefix: MadeiraDock.prefix,",
               "if let profile { library.begin(profile, dock: game) }", "runWineFullSequence(profile: profile)"),
       "BCD Dock: Steam Cloud, JIT (the library's prompt), the checks, the one-time installs, the game's session")

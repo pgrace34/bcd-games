@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-14 (build 666). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-17 (build 667). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **666**). The release is tagged `v0.1.<build>`.
+  **667**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,23 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Merge of upstream BCD 0.1.1014 (build 667)
+
+Upstream aacc5d9 (BCD 0.1.1014): optional aspect-ratio mods for Steam games (BCDAspectRatioMods*, a 7,500-line catalog from
+SteamAnyAspectRatioMods, MIT; in the game's Mods), a per-game "SDL2 controller fix (disable raw input)" switch (Hades-style SDL2
+games ignoring XInput pads), H.264/AAC decoder MFTs on VideoToolbox/AudioToolbox (Unreal's Electra player), an opt-in D3DX9 fx_2_0
+effect compiler, sparse 48 GiB UE5 reserves (`oversize-reserve-sparse`), new FEX iOS patches (P5R overlays, FM27 ARM64EC), DXMT
+blend-state / local-share fixes, Steam library/cloud fixes, ~2,600 lines of new auto-tune rules.
+Conflicts: BUILD-NUMBER (667), check-bcd-launch.py (fork's cloud-before-JIT order kept, upstream's new Settings-Dock check and
+applyLibrary line added; passes), check-fault-guard-guest-rip.py / check-fault-loop-guest-progress.py (upstream's).
+**IPA name:** upstream's tools/ota-variants.py now packages `build-out/BCD-0.1.N-unsigned.ipa` (was Madeira-...); the fork's
+"Publish the unsigned IPA as a GitHub release" step's `cp` was changed to match. Check this line on future merges.
+forkBase → 0.1.1014; notes "Based on BCD 0.1.1014"; 6 new Check steps continue-on-error. Workflow **509,796 bytes** (about 2 KB
+under the ~512,000 limit: the next merge that grows it will probably need comment-only lines stripped from the fork's copy).
+No submodule moves. Patch replay: 96 single-line steps plus 83 python patch lines from multi-line steps apply except the known
+gpu-trace/gpu-stall pair (and "Verify committed PE DLLs", which needs DLLs built in CI); the fork's mf-session-order,
+mf-video-diag, ff-qpc and d9 stretch/plain-lock patches apply.
 
 ## Merge of upstream BCD 0.1.1012 (build 666)
 
