@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# BCD Duo fork (pgrace34/bcd-games), added 2026-11-07. Based on BCD by thebcd69; see LICENSE-BCD.md.
+# BCD Duo fork (pgrace34/bcd-games), added 2026-11-07; struct anchor updated 2026-12-19 for Wine 12.0-rc2 (build 668).
+# Based on BCD by thebcd69; see LICENSE-BCD.md.
 """Media session: keep a transform's input samples in order, and one upstream request in flight per input.
 
 Chrono Trigger plays its movies through Wine's media session: winegstreamer media source -> sample copier MFT (into the
@@ -47,7 +48,11 @@ EDITS = [
 {
     struct list samples;
     unsigned int requests;
+    BOOL raw_audio;
+    unsigned int block_alignment;
+    unsigned int bytes_per_second;
     unsigned int min_buffer_size;
+    BOOL samples_independent;
     BOOL draining;
 };
 """,
@@ -55,7 +60,11 @@ EDITS = [
 {
     struct list samples;
     unsigned int requests;
+    BOOL raw_audio;
+    unsigned int block_alignment;
+    unsigned int bytes_per_second;
     unsigned int min_buffer_size;
+    BOOL samples_independent;
     BOOL draining;
     /* madeira-bcd: mf-session-order (BCD Duo fork, tools/patch-wine-mf-session-order.py). Input streams only:
      * requests sent upstream for this input and not yet answered, and whether the sample being delivered now

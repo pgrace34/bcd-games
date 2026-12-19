@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-17 (build 667). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-19 (build 668). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **667**). The release is tagged `v0.1.<build>`.
+  **668**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -241,6 +241,25 @@ does not re-sync until the next size change.
   GraphicsCommandList QueryInterface, CheckFeatureSupport 48, 49, 53) are the usual optional probes. The stack walk still
   found only one return address. What fills the table, and why not here, would need the game's decrypted code (Enigma);
   the round ended in the "middle case" agreed with the user, and Star Force is parked here.
+
+## Merge of upstream BCD 0.1.1023 (build 668)
+
+Upstream d1415bb (BCD 0.1.1023): **Wine 12.0-rc2** (wine 41b95aa, branch wine-12.0-rc2-ios) with all of BCD's Wine patches baked
+into the tree (the workflow's ~80 "Patch wine ..." steps became "Check baked Wine 12 ..." steps), **FEX 2612.1** (96ce68f), Wine 12
+prefix upgrade (BCDWineUpgrade.swift) and Gecko, Metal Shader Converter 4.0 beta 4, ~900 lines of new auto-tune rules. Both pins
+published (ls-remote); dxmt and madeira-dock unchanged.
+Conflicts: build-ipa.yml (8 hunks, all upstream's side taken: they were removed patch steps), deps.sh, BUILD-NUMBER (668).
+- **Fork Wine patches** (mf-session-order, mf-video-diag, ff-qpc) now sit together just before "Check undeclared calls of the unix
+  side" (their old neighbours are gone). mf-session-order's `struct transform_stream` anchor was updated for Wine 12's new fields
+  (raw_audio, block_alignment, bytes_per_second, samples_independent); the other five anchors were unchanged. All three apply.
+- **Metal Shader Converter:** upstream pins beta 4 (ios_lib_sha 502e2fc...). The fork's "Stage the Metal Shader Converter library"
+  step now takes it from **v0.1.1023's BCD.ipa** (ad hoc-signed copy, sha 10936d8b...), and deps.sh's `ios_lib_sha_ipa` matches
+  it. Checked locally: deps.sh resolves with that file. On the next upstream MSC bump, repeat this (download the release IPA,
+  hash Payload/Madeira.app/d3d12/libmetalirconverter.dylib).
+- forkBase → 0.1.1023; notes "Based on BCD 0.1.1023"; 17 Check steps given continue-on-error. Workflow now **470,097 bytes**
+  (upstream shrank it, plenty of room).
+Patch replay: 93 single-line + Dock-host patch lines, all apply except the known gpu-trace/gpu-stall pair. Host tests foldable,
+touch, touch-extras, update-check, bcd-launch, external-storage pass.
 
 ## Merge of upstream BCD 0.1.1014 (build 667)
 
