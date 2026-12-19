@@ -1,6 +1,6 @@
 # BCD Duo fork: handoff notes
 
-Last updated 2026-12-19 (build 668). This file is for whoever picks up the fork next, whether that's a person or a new
+Last updated 2026-12-19 (build 669). This file is for whoever picks up the fork next, whether that's a person or a new
 Claude session: what the fork is, how it builds and ships, and what's in progress right now.
 
 ## What this is
@@ -17,7 +17,7 @@ Claude session: what the fork is, how it builds and ships, and what's in progres
 - **Pushing to `iphone-duo` starts a full IPA build** (`.github/workflows/build-ipa.yml`, about an hour). Put
   `[skip ci]` in the commit message for doc-only changes.
 - The build number comes from the last line of `docs/local-build/BUILD-NUMBER`. Bump it for each build (currently
-  **668**). The release is tagged `v0.1.<build>`.
+  **669**). The release is tagged `v0.1.<build>`.
 - When the build succeeds it dispatches `.github/workflows/altsource.yml`, which refreshes the SideStore source
   (`tools/update-altsource.py`, published via GitHub Pages). The user installs and updates through SideStore.
 - Host "Check" steps in build-ipa.yml have
@@ -260,6 +260,14 @@ Conflicts: build-ipa.yml (8 hunks, all upstream's side taken: they were removed 
   (upstream shrank it, plenty of room).
 Patch replay: 93 single-line + Dock-host patch lines, all apply except the known gpu-trace/gpu-stall pair. Host tests foldable,
 touch, touch-extras, update-check, bcd-launch, external-storage pass.
+
+**Build 668 failed** at upstream's "Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS"
+(build/wine12/stage-single-engine-pe.py): its i386 Vulkan import audit found Wine's i386 d3d10.dll importing d3d10core.dll and
+dxgi.dll, which a public checkout has only after "Build i386 farm (WoW64)" (DXMT_ONLY), and upstream runs that AFTER the staging.
+**Build 669** moves the four i386 farm steps (revision, restore, build, save) ahead of the staging step; the farm needs only
+wine/build-i386. Check this order on every merge until upstream changes it. Also new in 668 (continue-on-error, harmless):
+check-w-sig-diagnostics A4 S6, the baked-sync step stops at the absent docs/VULKAN.md, check-vk-fps-cap timing on a busy runner.
+668 otherwise confirmed: fork Wine patches applied, bcd_ff_ios compiled, MSC beta 4 staged, dockhost.exe built.
 
 ## Merge of upstream BCD 0.1.1014 (build 667)
 
