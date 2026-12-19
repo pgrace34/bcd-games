@@ -268,6 +268,8 @@ dxgi.dll, which a public checkout has only after "Build i386 farm (WoW64)" (DXMT
 wine/build-i386. Check this order on every merge until upstream changes it. Also new in 668 (continue-on-error, harmless):
 check-w-sig-diagnostics A4 S6, the baked-sync step stops at the absent docs/VULKAN.md, check-vk-fps-cap timing on a busy runner.
 668 otherwise confirmed: fork Wine patches applied, bcd_ff_ios compiled, MSC beta 4 staged, dockhost.exe built.
+**Build 669 succeeded** (run 50544444994, 1h32m; dockhost.exe built) and the source published "Generated BCD 0.1.669 (669)"
+(2026-12-19 23:26 UTC). Untested on the device yet: first Wine 12 build, so watch for regressions in Paul's games.
 
 ## Merge of upstream BCD 0.1.1014 (build 667)
 
